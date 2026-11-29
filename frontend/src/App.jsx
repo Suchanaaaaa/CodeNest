@@ -1,7 +1,9 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import CodeEditor from "./components/CodeEditor";
 import LanguageSelector from "./components/LanguageSelector";
+import OutputConsole from "./components/OutputConsole";
 
 const API = "http://localhost:5000";
 
@@ -26,6 +28,22 @@ int main() {
 }`,
 };
 
+const statusLabels = {
+  running: "Running...",
+  success: "✓ Success",
+  error: "✕ Error",
+};
+
+// Saved theme পড়া (না থাকলে dark)
+const getInitialTheme = () => {
+  try {
+    const saved = localStorage.getItem("codenest-theme");
+    return saved === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+};
+
 export default function App() {
   const [language, setLanguage] = useState("cpp");
   const [code, setCode] = useState(templates.cpp);
@@ -33,8 +51,25 @@ export default function App() {
   const [output, setOutput] = useState(
     "Your output will appear here after compilation."
   );
+  const [status, setStatus] = useState("idle");
+  const [runTime, setRunTime] = useState(null);
   const [backendStatus, setBackendStatus] = useState("Connecting...");
   const [isRunning, setIsRunning] = useState(false);
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  // Theme বদলালে <html> এ বসানো আর save করা
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("codenest-theme", theme);
+    } catch {
+      // storage না চললে সমস্যা নেই
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((current) => (current === "dark" ? "light" : "dark"));
+  };
 
   // Backend health check
   useEffect(() => {
@@ -54,17 +89,25 @@ export default function App() {
     setLanguage(newLanguage);
     setCode(templates[newLanguage]);
     setOutput("Language changed. Ready to compile.");
+    setStatus("idle");
+    setRunTime(null);
   };
 
   // Actual code execution
   const handleRun = async () => {
     if (!code.trim()) {
       setOutput("Please write some code first.");
+      setStatus("error");
+      setRunTime(null);
       return;
     }
 
     setIsRunning(true);
+    setStatus("running");
+    setRunTime(null);
     setOutput("Compiling and executing your code...");
+
+    const startTime = performance.now();
 
     try {
       const response = await axios.post(`${API}/api/compiler/run`, {
@@ -76,10 +119,12 @@ export default function App() {
       const result = response.data;
 
       if (result.success) {
+        setStatus("success");
         setOutput(
           result.output || "Program executed successfully. No output."
         );
       } else {
+        setStatus("error");
         setOutput(
           result.output ||
             result.error ||
@@ -90,12 +135,14 @@ export default function App() {
     } catch (error) {
       console.error("Code execution error:", error);
 
+      setStatus("error");
       setOutput(
         error.response?.data?.message ||
           error.message ||
           "Unable to execute code."
       );
     } finally {
+      setRunTime(Math.round(performance.now() - startTime));
       setIsRunning(false);
     }
   };
@@ -111,6 +158,15 @@ export default function App() {
         </div>
 
         <div className="header-right">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            title="Switch theme"
+          >
+            {theme === "dark" ? "☀ Light" : "🌙 Dark"}
+          </button>
+
           <span className="connection">
             <span
               className={`dot ${
@@ -129,7 +185,9 @@ export default function App() {
             <div className="toolbar">
               <div className="file-name">
                 <span className="file-icon">●</span>
-                <span>Main.{language === "cpp" ? "cpp" : language}</span>
+                <span>
+                  Main.{language === "cpp" ? "cpp" : language}
+                </span>
               </div>
 
               <LanguageSelector
@@ -143,6 +201,7 @@ export default function App() {
                 language={language}
                 code={code}
                 setCode={setCode}
+                theme={theme}
               />
             </div>
           </div>
@@ -165,21 +224,55 @@ export default function App() {
                 <span>INPUT</span>
                 <span className="panel-muted">Program input</span>
               </div>
+
               <textarea
                 className="input-area"
                 placeholder="Enter your program input here..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
               />
+
+              <div className="input-hint">
+                If your code takes input, add it in the above box before
+                running.
+              </div>
             </div>
 
             <div className="io-block output-block">
               <div className="panel-heading">
                 <span>OUTPUT</span>
-                <span className="panel-muted">Program execution result</span>
+                <span className="panel-muted">
+                  Program execution result
+                </span>
+
+                {status !== "idle" && (
+                  <div className="output-meta">
+                    <span className={`status-badge ${status}`}>
+                      {statusLabels[status]}
+                    </span>
+
+                    {runTime !== null && status !== "running" && (
+                      <span className="run-time">
+                        {runTime} ms
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
+
               <div className="output-area">
-                <pre className="output-placeholder">{output}</pre>
+                <OutputConsole
+                  output={status === "success" ? output : ""}
+                  error={status === "error" ? output : ""}
+                  success={
+                    status === "success"
+                      ? true
+                      : status === "error"
+                      ? false
+                      : null
+                  }
+                  loading={isRunning}
+                />
               </div>
             </div>
           </div>
