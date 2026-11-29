@@ -34,7 +34,6 @@ const statusLabels = {
   error: "✕ Error",
 };
 
-// Saved theme পড়া (না থাকলে dark)
 const getInitialTheme = () => {
   try {
     const saved = localStorage.getItem("codenest-theme");
@@ -51,24 +50,28 @@ export default function App() {
   const [output, setOutput] = useState(
     "Your output will appear here after compilation."
   );
+
   const [status, setStatus] = useState("idle");
   const [runTime, setRunTime] = useState(null);
   const [backendStatus, setBackendStatus] = useState("Connecting...");
   const [isRunning, setIsRunning] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
 
-  // Theme বদলালে <html> এ বসানো আর save করা
+  // Theme change and save
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+
     try {
       localStorage.setItem("codenest-theme", theme);
     } catch {
-      // storage না চললে সমস্যা নেই
+      // Ignore storage errors
     }
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((current) => (current === "dark" ? "light" : "dark"));
+    setTheme((current) =>
+      current === "dark" ? "light" : "dark"
+    );
   };
 
   // Backend health check
@@ -93,7 +96,7 @@ export default function App() {
     setRunTime(null);
   };
 
-  // Actual code execution
+  // Code execution
   const handleRun = async () => {
     if (!code.trim()) {
       setOutput("Please write some code first.");
@@ -110,18 +113,22 @@ export default function App() {
     const startTime = performance.now();
 
     try {
-      const response = await axios.post(`${API}/api/compiler/run`, {
-        language,
-        code,
-        input,
-      });
+      const response = await axios.post(
+        `${API}/api/compiler/run`,
+        {
+          language,
+          code,
+          input,
+        }
+      );
 
       const result = response.data;
 
       if (result.success) {
         setStatus("success");
         setOutput(
-          result.output || "Program executed successfully. No output."
+          result.output ||
+            "Program executed successfully. No output."
         );
       } else {
         setStatus("error");
@@ -142,7 +149,9 @@ export default function App() {
           "Unable to execute code."
       );
     } finally {
-      setRunTime(Math.round(performance.now() - startTime));
+      setRunTime(
+        Math.round(performance.now() - startTime)
+      );
       setIsRunning(false);
     }
   };
@@ -180,7 +189,6 @@ export default function App() {
 
       <main className="workspace">
         <section className="editor-panel">
-          {/* LEFT: code */}
           <div className="code-pane">
             <div className="toolbar">
               <div className="file-name">
@@ -206,14 +214,16 @@ export default function App() {
             </div>
           </div>
 
-          {/* RIGHT: run + input + output */}
           <div className="io-pane">
             <div className="io-top">
               <button
                 type="button"
                 className="run-button"
                 onClick={handleRun}
-                disabled={isRunning || backendStatus !== "Connected"}
+                disabled={
+                  isRunning ||
+                  backendStatus !== "Connected"
+                }
               >
                 {isRunning ? "Running..." : "▶ Run"}
               </button>
@@ -222,7 +232,9 @@ export default function App() {
             <div className="io-block input-block">
               <div className="panel-heading">
                 <span>INPUT</span>
-                <span className="panel-muted">Program input</span>
+                <span className="panel-muted">
+                  Program input
+                </span>
               </div>
 
               <textarea
@@ -251,11 +263,12 @@ export default function App() {
                       {statusLabels[status]}
                     </span>
 
-                    {runTime !== null && status !== "running" && (
-                      <span className="run-time">
-                        {runTime} ms
-                      </span>
-                    )}
+                    {runTime !== null &&
+                      status !== "running" && (
+                        <span className="run-time">
+                          {runTime} ms
+                        </span>
+                      )}
                   </div>
                 )}
               </div>
