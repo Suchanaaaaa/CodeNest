@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import CodeEditor from "./components/CodeEditor";
@@ -60,6 +59,7 @@ export default function App() {
   // File management states
   const [fileName, setFileName] = useState("Main.cpp");
   const fileInputRef = useRef(null);
+  const [showFilePanel, setShowFilePanel] = useState(false);
 
   // Theme change and save
   useEffect(() => {
@@ -259,6 +259,74 @@ export default function App() {
 
       <main className="workspace">
         <section className="editor-panel">
+          <aside className="file-sidebar">
+            <button
+              type="button"
+              className={`sidebar-icon-button ${showFilePanel ? "active" : ""}`}
+              onClick={() => setShowFilePanel((current) => !current)}
+              title="File actions"
+              aria-label="Toggle file actions"
+              aria-expanded={showFilePanel}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z" />
+                <path d="M4 8h16" />
+              </svg>
+            </button>
+          </aside>
+
+          {showFilePanel && (
+            <div className="file-panel">
+              <div className="file-panel-heading">
+                <span>FILE ACTIONS</span>
+                <button
+                  type="button"
+                  className="file-panel-close"
+                  onClick={() => setShowFilePanel(false)}
+                  aria-label="Close file panel"
+                  title="Close"
+                >
+                  ×
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="file-panel-action"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h5l2 2h7A1.5 1.5 0 0 1 20.5 9.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z" />
+                  <path d="M12 11v5m-2-2 2 2 2-2" />
+                </svg>
+                <span>
+                  <strong>Open File</strong>
+                  <small>Open a file from your computer</small>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="file-panel-action save-file-action"
+                onClick={handleSaveFile}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 4.5h12l2.5 2.5v12A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5z" />
+                  <path d="M8 4.5v5h8v-5M8 20v-7h8v7" />
+                </svg>
+                <span>
+                  <strong>Save File</strong>
+                  <small>Download your current code</small>
+                </span>
+              </button>
+
+              <div className="file-panel-current">
+                <span>Current file</span>
+                <strong>{fileName}</strong>
+              </div>
+            </div>
+          )}
+
           <div className="code-pane">
             <div className="toolbar">
               <div className="file-name">
@@ -267,24 +335,6 @@ export default function App() {
               </div>
 
               <div className="toolbar-actions">
-                <button
-                  type="button"
-                  className="file-button"
-                  onClick={() =>
-                    fileInputRef.current?.click()
-                  }
-                >
-                  Open File
-                </button>
-
-                <button
-                  type="button"
-                  className="file-button save-button"
-                  onClick={handleSaveFile}
-                >
-                  Save File
-                </button>
-
                 <input
                   ref={fileInputRef}
                   type="file"
