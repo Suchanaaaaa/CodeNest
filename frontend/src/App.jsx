@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import CodeEditor from "./components/CodeEditor";
 import LanguageSelector from "./components/LanguageSelector";
@@ -57,6 +57,10 @@ export default function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
 
+  // File management states
+  const [fileName, setFileName] = useState("Main.cpp");
+  const fileInputRef = useRef(null);
+
   // Theme change and save
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -91,9 +95,75 @@ export default function App() {
   const changeLanguage = (newLanguage) => {
     setLanguage(newLanguage);
     setCode(templates[newLanguage]);
+
+    const extension =
+      newLanguage === "cpp" ? "cpp" : newLanguage;
+
+    setFileName(`Main.${extension}`);
+
     setOutput("Language changed. Ready to compile.");
     setStatus("idle");
     setRunTime(null);
+  };
+
+  // Save code to computer
+  const handleSaveFile = () => {
+    if (!code.trim()) {
+      setOutput("Please write some code before saving.");
+      setStatus("error");
+      return;
+    }
+
+    const blob = new Blob([code], {
+      type: "text/plain;charset=utf-8",
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+  };
+
+  // Open code file from computer
+  const handleOpenFile = async (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    try {
+      const content = await file.text();
+      const extension = file.name.split(".").pop()?.toLowerCase();
+
+      if (!["c", "cpp", "java", "txt"].includes(extension)) {
+        setOutput("Unsupported file type.");
+        setStatus("error");
+        return;
+      }
+
+      setCode(content);
+      setFileName(file.name);
+
+      if (["c", "cpp", "java"].includes(extension)) {
+        setLanguage(extension);
+      }
+
+      setOutput("File opened successfully.");
+      setStatus("idle");
+      setRunTime(null);
+    } catch (error) {
+      console.error("File opening error:", error);
+      setOutput("Unable to open this file.");
+      setStatus("error");
+    } finally {
+      event.target.value = "";
+    }
   };
 
   // Code execution
@@ -193,15 +263,41 @@ export default function App() {
             <div className="toolbar">
               <div className="file-name">
                 <span className="file-icon">●</span>
-                <span>
-                  Main.{language === "cpp" ? "cpp" : language}
-                </span>
+                <span>{fileName}</span>
               </div>
 
-              <LanguageSelector
-                language={language}
-                setLanguage={changeLanguage}
-              />
+              <div className="toolbar-actions">
+                <button
+                  type="button"
+                  className="file-button"
+                  onClick={() =>
+                    fileInputRef.current?.click()
+                  }
+                >
+                  Open File
+                </button>
+
+                <button
+                  type="button"
+                  className="file-button save-button"
+                  onClick={handleSaveFile}
+                >
+                  Save File
+                </button>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".c,.cpp,.java,.txt"
+                  hidden
+                  onChange={handleOpenFile}
+                />
+
+                <LanguageSelector
+                  language={language}
+                  setLanguage={changeLanguage}
+                />
+              </div>
             </div>
 
             <div className="editor-area">

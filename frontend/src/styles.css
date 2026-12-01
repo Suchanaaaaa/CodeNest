@@ -517,3 +517,74 @@ body {
   font-family: "Consolas", "Courier New", monospace;
   line-height: 1.5;
 }
+
+
+/* ---------- File Save and Open Buttons ---------- */
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.file-button {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  background: var(--select-bg);
+  border: 1px solid var(--select-border);
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.file-button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.save-button {
+  color: #ffffff;
+  background: var(--btn);
+  border-color: var(--btn);
+}
+
+.save-button:hover {
+  color: #ffffff;
+  background: var(--btn-hover);
+  border-color: var(--btn-hover);
+}
+
+.file-button:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Responsive File Toolbar ---------- */
+
+@media (max-width: 600px) {
+  .toolbar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .toolbar-actions {
+    gap: 5px;
+  }
+
+  .file-button {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  .file-name {
+    font-size: 11px;
+  }
+
+  .language-select {
+    padding: 7px 6px;
+    font-size: 11px;
+  }
+}
