@@ -5,6 +5,7 @@ export default function CodeEditor({
   code,
   setCode,
   theme = "dark",
+  fontSize = 15,
   onRun,
 }) {
   // Editor তৈরি হলে Ctrl/Cmd + Enter command বসানো
@@ -27,7 +28,7 @@ export default function CodeEditor({
         onChange={(value) => setCode(value || "")}
         onMount={handleMount}
         options={{
-          fontSize: 15,
+          fontSize,
           minimap: { enabled: false },
           automaticLayout: true,
           lineNumbers: "on",

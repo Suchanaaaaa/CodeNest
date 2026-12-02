@@ -817,3 +817,125 @@ body {
   border: 1px solid var(--select-border);
   border-radius: 5px;
 }
+/* ---------- Settings (⚙) ---------- */
+.settings-wrapper {
+  position: relative;
+}
+
+.settings-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: var(--select-bg);
+  border: 1px solid var(--select-border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.settings-button:hover,
+.settings-button.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.settings-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 240px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+.settings-heading {
+  padding-bottom: 10px;
+  color: var(--heading);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-label {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.font-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.font-stepper button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  background: var(--select-bg);
+  border: 1px solid var(--select-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.font-stepper button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.font-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.font-value {
+  min-width: 38px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.settings-reset {
+  padding: 8px 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  background: var(--bg-hint);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.settings-reset:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.settings-reset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

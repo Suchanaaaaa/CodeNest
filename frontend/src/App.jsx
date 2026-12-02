@@ -6,6 +6,10 @@ import OutputConsole from "./components/OutputConsole";
 
 const API = "http://localhost:5000";
 
+const MIN_FONT_SIZE = 12;
+const MAX_FONT_SIZE = 24;
+const DEFAULT_FONT_SIZE = 15;
+
 const templates = {
   c: `#include <stdio.h>
 
@@ -42,6 +46,18 @@ const getInitialTheme = () => {
   }
 };
 
+const getInitialFontSize = () => {
+  try {
+    const saved = Number(localStorage.getItem("codenest-font-size"));
+    if (saved >= MIN_FONT_SIZE && saved <= MAX_FONT_SIZE) {
+      return saved;
+    }
+    return DEFAULT_FONT_SIZE;
+  } catch {
+    return DEFAULT_FONT_SIZE;
+  }
+};
+
 export default function App() {
   const [language, setLanguage] = useState("cpp");
   const [code, setCode] = useState(templates.cpp);
@@ -55,6 +71,11 @@ export default function App() {
   const [backendStatus, setBackendStatus] = useState("Connecting...");
   const [isRunning, setIsRunning] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
+
+  // Settings states
+  const [fontSize, setFontSize] = useState(getInitialFontSize);
+  const [showSettings, setShowSettings] = useState(false);
+  const settingsRef = useRef(null);
 
   // File management states
   const [fileName, setFileName] = useState("Main.cpp");
@@ -80,6 +101,49 @@ export default function App() {
   const toggleTheme = () => {
     setTheme((current) => (current === "dark" ? "light" : "dark"));
   };
+
+  // Font size save
+  useEffect(() => {
+    try {
+      localStorage.setItem("codenest-font-size", String(fontSize));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [fontSize]);
+
+  const changeFontSize = (delta) => {
+    setFontSize((current) =>
+      Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, current + delta))
+    );
+  };
+
+  // Settings বক্সের বাইরে ক্লিক বা Esc চাপলে বন্ধ করা
+  useEffect(() => {
+    if (!showSettings) return undefined;
+
+    const handleOutsideClick = (event) => {
+      if (
+        settingsRef.current &&
+        !settingsRef.current.contains(event.target)
+      ) {
+        setShowSettings(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setShowSettings(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [showSettings]);
 
   // Backend health check
   useEffect(() => {
@@ -366,6 +430,63 @@ export default function App() {
                   onChange={handleOpenFile}
                 />
 
+                {/* Settings (⚙) */}
+                <div className="settings-wrapper" ref={settingsRef}>
+                  <button
+                    type="button"
+                    className={`settings-button ${
+                      showSettings ? "active" : ""
+                    }`}
+                    onClick={() => setShowSettings((current) => !current)}
+                    title="Settings"
+                    aria-label="Open settings"
+                    aria-expanded={showSettings}
+                  >
+                    {"\u2699\uFE0E"}
+                  </button>
+
+                  {showSettings && (
+                    <div className="settings-popover" role="dialog">
+                      <div className="settings-heading">SETTINGS</div>
+
+                      <div className="settings-row">
+                        <span className="settings-label">
+                          Editor font size
+                        </span>
+
+                        <div className="font-stepper">
+                          <button
+                            type="button"
+                            onClick={() => changeFontSize(-1)}
+                            disabled={fontSize <= MIN_FONT_SIZE}
+                            aria-label="Decrease font size"
+                          >
+                            −
+                          </button>
+                          <span className="font-value">{fontSize}px</span>
+                          <button
+                            type="button"
+                            onClick={() => changeFontSize(1)}
+                            disabled={fontSize >= MAX_FONT_SIZE}
+                            aria-label="Increase font size"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="settings-reset"
+                        onClick={() => setFontSize(DEFAULT_FONT_SIZE)}
+                        disabled={fontSize === DEFAULT_FONT_SIZE}
+                      >
+                        Reset to default ({DEFAULT_FONT_SIZE}px)
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <LanguageSelector
                   language={language}
                   setLanguage={changeLanguage}
@@ -379,6 +500,7 @@ export default function App() {
                 code={code}
                 setCode={setCode}
                 theme={theme}
+                fontSize={fontSize}
                 onRun={() => runShortcutRef.current()}
               />
             </div>
