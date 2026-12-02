@@ -61,6 +61,11 @@ export default function App() {
   const fileInputRef = useRef(null);
   const [showFilePanel, setShowFilePanel] = useState(false);
 
+  // দুবার run হওয়া ঠেকানোর পাহারা (state-এর চেয়ে দ্রুত কাজ করে)
+  const runningRef = useRef(false);
+  // সবসময় সর্বশেষ run ফাংশন ধরে রাখে (shortcut-এর জন্য)
+  const runShortcutRef = useRef(() => {});
+
   // Theme change and save
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -73,9 +78,7 @@ export default function App() {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((current) =>
-      current === "dark" ? "light" : "dark"
-    );
+    setTheme((current) => (current === "dark" ? "light" : "dark"));
   };
 
   // Backend health check
@@ -96,8 +99,7 @@ export default function App() {
     setLanguage(newLanguage);
     setCode(templates[newLanguage]);
 
-    const extension =
-      newLanguage === "cpp" ? "cpp" : newLanguage;
+    const extension = newLanguage === "cpp" ? "cpp" : newLanguage;
 
     setFileName(`Main.${extension}`);
 
@@ -168,6 +170,8 @@ export default function App() {
 
   // Code execution
   const handleRun = async () => {
+    if (runningRef.current) return;
+
     if (!code.trim()) {
       setOutput("Please write some code first.");
       setStatus("error");
@@ -175,6 +179,7 @@ export default function App() {
       return;
     }
 
+    runningRef.current = true;
     setIsRunning(true);
     setStatus("running");
     setRunTime(null);
@@ -183,22 +188,18 @@ export default function App() {
     const startTime = performance.now();
 
     try {
-      const response = await axios.post(
-        `${API}/api/compiler/run`,
-        {
-          language,
-          code,
-          input,
-        }
-      );
+      const response = await axios.post(`${API}/api/compiler/run`, {
+        language,
+        code,
+        input,
+      });
 
       const result = response.data;
 
       if (result.success) {
         setStatus("success");
         setOutput(
-          result.output ||
-            "Program executed successfully. No output."
+          result.output || "Program executed successfully. No output."
         );
       } else {
         setStatus("error");
@@ -219,12 +220,34 @@ export default function App() {
           "Unable to execute code."
       );
     } finally {
-      setRunTime(
-        Math.round(performance.now() - startTime)
-      );
+      setRunTime(Math.round(performance.now() - startTime));
       setIsRunning(false);
+      runningRef.current = false;
     }
   };
+
+  // প্রতিবার render-এ সর্বশেষ handleRun ref-এ রাখা
+  useEffect(() => {
+    runShortcutRef.current = () => {
+      if (isRunning || backendStatus !== "Connected") return;
+      handleRun();
+    };
+  });
+
+  // Ctrl + Enter (Mac এ Cmd + Enter) দিয়ে Run — editor-এর বাইরের জন্য
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        if (!event.repeat) {
+          runShortcutRef.current();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <div className="ide">
@@ -356,6 +379,7 @@ export default function App() {
                 code={code}
                 setCode={setCode}
                 theme={theme}
+                onRun={() => runShortcutRef.current()}
               />
             </div>
           </div>
@@ -366,21 +390,28 @@ export default function App() {
                 type="button"
                 className="run-button"
                 onClick={handleRun}
-                disabled={
-                  isRunning ||
-                  backendStatus !== "Connected"
-                }
+                disabled={isRunning || backendStatus !== "Connected"}
+                title="Run (Ctrl + Enter)"
               >
-                {isRunning ? "Running..." : "▶ Run"}
+                {isRunning ? (
+                  <>
+                    <span className="spinner" aria-hidden="true" />
+                    Running...
+                  </>
+                ) : (
+                  "▶ Run"
+                )}
               </button>
+
+              <span className="shortcut-hint">
+                <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+              </span>
             </div>
 
             <div className="io-block input-block">
               <div className="panel-heading">
                 <span>INPUT</span>
-                <span className="panel-muted">
-                  Program input
-                </span>
+                <span className="panel-muted">Program input</span>
               </div>
 
               <textarea
@@ -399,9 +430,7 @@ export default function App() {
             <div className="io-block output-block">
               <div className="panel-heading">
                 <span>OUTPUT</span>
-                <span className="panel-muted">
-                  Program execution result
-                </span>
+                <span className="panel-muted">Program execution result</span>
 
                 {status !== "idle" && (
                   <div className="output-meta">
@@ -409,12 +438,9 @@ export default function App() {
                       {statusLabels[status]}
                     </span>
 
-                    {runTime !== null &&
-                      status !== "running" && (
-                        <span className="run-time">
-                          {runTime} ms
-                        </span>
-                      )}
+                    {runTime !== null && status !== "running" && (
+                      <span className="run-time">{runTime} ms</span>
+                    )}
                   </div>
                 )}
               </div>
