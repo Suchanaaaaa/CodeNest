@@ -347,10 +347,14 @@ export default function App() {
       <main className="workspace">
         <section className="editor-panel">
           <aside className="file-sidebar">
+            {/* File actions */}
             <button
               type="button"
               className={`sidebar-icon-button ${showFilePanel ? "active" : ""}`}
-              onClick={() => setShowFilePanel((current) => !current)}
+              onClick={() => {
+                setShowFilePanel((current) => !current);
+                setShowSettings(false);
+              }}
               title="File actions"
               aria-label="Toggle file actions"
               aria-expanded={showFilePanel}
@@ -360,6 +364,67 @@ export default function App() {
                 <path d="M4 8h16" />
               </svg>
             </button>
+
+            {/* Settings (⚙) — ফোল্ডার আইকনের নিচে */}
+            <div className="settings-wrapper" ref={settingsRef}>
+              <button
+                type="button"
+                className={`sidebar-icon-button ${
+                  showSettings ? "active" : ""
+                }`}
+                onClick={() => {
+                  setShowSettings((current) => !current);
+                  setShowFilePanel(false);
+                }}
+                title="Settings"
+                aria-label="Open settings"
+                aria-expanded={showSettings}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              </button>
+
+              {showSettings && (
+                <div className="settings-popover" role="dialog">
+                  <div className="settings-heading">SETTINGS</div>
+
+                  <div className="settings-row">
+                    <span className="settings-label">Editor font size</span>
+
+                    <div className="font-stepper">
+                      <button
+                        type="button"
+                        onClick={() => changeFontSize(-1)}
+                        disabled={fontSize <= MIN_FONT_SIZE}
+                        aria-label="Decrease font size"
+                      >
+                        −
+                      </button>
+                      <span className="font-value">{fontSize}px</span>
+                      <button
+                        type="button"
+                        onClick={() => changeFontSize(1)}
+                        disabled={fontSize >= MAX_FONT_SIZE}
+                        aria-label="Increase font size"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="settings-reset"
+                    onClick={() => setFontSize(DEFAULT_FONT_SIZE)}
+                    disabled={fontSize === DEFAULT_FONT_SIZE}
+                  >
+                    Reset to default ({DEFAULT_FONT_SIZE}px)
+                  </button>
+                </div>
+              )}
+            </div>
           </aside>
 
           {showFilePanel && (
@@ -429,63 +494,6 @@ export default function App() {
                   hidden
                   onChange={handleOpenFile}
                 />
-
-                {/* Settings (⚙) */}
-                <div className="settings-wrapper" ref={settingsRef}>
-                  <button
-                    type="button"
-                    className={`settings-button ${
-                      showSettings ? "active" : ""
-                    }`}
-                    onClick={() => setShowSettings((current) => !current)}
-                    title="Settings"
-                    aria-label="Open settings"
-                    aria-expanded={showSettings}
-                  >
-                    {"\u2699\uFE0E"}
-                  </button>
-
-                  {showSettings && (
-                    <div className="settings-popover" role="dialog">
-                      <div className="settings-heading">SETTINGS</div>
-
-                      <div className="settings-row">
-                        <span className="settings-label">
-                          Editor font size
-                        </span>
-
-                        <div className="font-stepper">
-                          <button
-                            type="button"
-                            onClick={() => changeFontSize(-1)}
-                            disabled={fontSize <= MIN_FONT_SIZE}
-                            aria-label="Decrease font size"
-                          >
-                            −
-                          </button>
-                          <span className="font-value">{fontSize}px</span>
-                          <button
-                            type="button"
-                            onClick={() => changeFontSize(1)}
-                            disabled={fontSize >= MAX_FONT_SIZE}
-                            aria-label="Increase font size"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        className="settings-reset"
-                        onClick={() => setFontSize(DEFAULT_FONT_SIZE)}
-                        disabled={fontSize === DEFAULT_FONT_SIZE}
-                      >
-                        Reset to default ({DEFAULT_FONT_SIZE}px)
-                      </button>
-                    </div>
-                  )}
-                </div>
 
                 <LanguageSelector
                   language={language}
