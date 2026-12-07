@@ -192,14 +192,40 @@ export async function executeCode({
       IMAGE_NAME,
     ];
 
-    // Step 1: Compile source code
+        // Step 1: C++ Diagnostic using Clang
+    if (language === "cpp") {
+      const diagnostic = await runProcess(
+        "docker",
+        [
+          ...dockerLimits,
+          "clang++",
+          "-fsyntax-only",
+          "-ferror-limit=0",
+          "-fno-color-diagnostics",
+          config.filename,
+        ],
+        {},
+        containerName
+      );
+
+      if (diagnostic.code !== 0) {
+        return {
+          success: false,
+          output:
+            diagnostic.stderr ||
+            diagnostic.stdout ||
+            "Compilation failed.",
+        };
+      }
+    }
+
+    // Step 2: Compile using original compiler
     const compile = await runProcess(
       "docker",
       [...dockerLimits, ...config.compile],
       {},
       containerName
     );
-
     if (compile.code !== 0) {
       return {
         success: false,

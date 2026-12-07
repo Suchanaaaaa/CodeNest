@@ -5,7 +5,19 @@ export default function CodeEditor({
   code,
   setCode,
   theme = "dark",
+  fontSize = 15,
+  onRun,
 }) {
+  // Editor তৈরি হলে Ctrl/Cmd + Enter command বসানো
+  const handleMount = (editor, monaco) => {
+    editor.addCommand(
+      monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
+      () => {
+        if (onRun) onRun();
+      }
+    );
+  };
+
   return (
     <div className="editor-container">
       <Editor
@@ -14,8 +26,9 @@ export default function CodeEditor({
         theme={theme === "dark" ? "vs-dark" : "light"}
         value={code}
         onChange={(value) => setCode(value || "")}
+        onMount={handleMount}
         options={{
-          fontSize: 15,
+          fontSize,
           minimap: { enabled: false },
           automaticLayout: true,
           lineNumbers: "on",

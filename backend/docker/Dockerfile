@@ -6,6 +6,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     gcc \
     g++ \
+    clang \
     openjdk-17-jdk-headless \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*

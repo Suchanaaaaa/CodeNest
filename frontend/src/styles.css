@@ -517,3 +517,409 @@ body {
   font-family: "Consolas", "Courier New", monospace;
   line-height: 1.5;
 }
+
+
+/* ---------- File Save and Open Buttons ---------- */
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.file-button {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  background: var(--select-bg);
+  border: 1px solid var(--select-border);
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.file-button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.save-button {
+  color: #ffffff;
+  background: var(--btn);
+  border-color: var(--btn);
+}
+
+.save-button:hover {
+  color: #ffffff;
+  background: var(--btn-hover);
+  border-color: var(--btn-hover);
+}
+
+.file-button:active {
+  transform: scale(0.97);
+}
+
+/* ---------- Responsive File Toolbar ---------- */
+
+@media (max-width: 600px) {
+  .toolbar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .toolbar-actions {
+    gap: 5px;
+  }
+
+  .file-button {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  .file-name {
+    font-size: 11px;
+  }
+
+  .language-select {
+    padding: 7px 6px;
+    font-size: 11px;
+  }
+}
+
+
+/* ---------- IDE-style file sidebar and actions panel ---------- */
+.editor-panel {
+  position: relative;
+}
+
+.file-sidebar {
+  width: 48px;
+  flex: 0 0 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  background: var(--bg-header);
+  border-right: 1px solid var(--border);
+  z-index: 3;
+}
+
+.sidebar-icon-button {
+  width: 38px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.sidebar-icon-button svg,
+.file-panel-action svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sidebar-icon-button:hover,
+.sidebar-icon-button.active {
+  color: var(--accent);
+  background: var(--select-bg);
+  border-left-color: var(--accent);
+}
+
+.file-panel {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  left: 48px;
+  width: 245px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18);
+}
+
+.file-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 3px 12px;
+  color: var(--heading);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+}
+
+.file-panel-close {
+  width: 27px;
+  height: 27px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-panel-close:hover {
+  color: var(--text);
+  background: var(--select-bg);
+  border-color: var(--select-border);
+}
+
+.file-panel-action {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 10px;
+  color: var(--text-soft);
+  text-align: left;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.file-panel-action:hover {
+  background: var(--select-bg);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.file-panel-action svg {
+  flex: 0 0 21px;
+  color: var(--accent);
+}
+
+.file-panel-action span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.file-panel-action strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.file-panel-action small {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.save-file-action {
+  border-color: rgba(37, 99, 235, 0.45);
+}
+
+.save-file-action svg {
+  color: var(--accent-strong);
+}
+
+.file-panel-current {
+  margin-top: auto;
+  padding: 11px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-hint);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.file-panel-current span {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.file-panel-current strong {
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .file-sidebar {
+    width: 42px;
+    flex-basis: 42px;
+  }
+
+  .file-panel {
+    left: 42px;
+    width: min(235px, calc(100% - 42px));
+  }
+}
+
+
+/* ---------- Run button spinner ---------- */
+.run-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Run shortcut hint ---------- */
+.io-top {
+  gap: 14px;
+}
+
+.shortcut-hint {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.shortcut-hint kbd {
+  padding: 2px 7px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--select-bg);
+  border: 1px solid var(--select-border);
+  border-radius: 5px;
+}
+/* ---------- Settings (⚙) in sidebar ---------- */
+.file-sidebar {
+  gap: 6px;
+  z-index: 6;
+}
+
+.settings-wrapper {
+  position: relative;
+}
+
+.settings-popover {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: calc(100% + 12px);
+  width: 240px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+.settings-heading {
+  padding-bottom: 10px;
+  color: var(--heading);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-label {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.font-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.font-stepper button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  background: var(--select-bg);
+  border: 1px solid var(--select-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.font-stepper button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.font-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.font-value {
+  min-width: 38px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.settings-reset {
+  padding: 8px 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  background: var(--bg-hint);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.settings-reset:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.settings-reset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
