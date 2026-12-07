@@ -502,16 +502,24 @@ export default function App() {
               </div>
             </div>
 
-            <div className="editor-area">
-              <CodeEditor
-                language={language}
-                code={code}
-                setCode={setCode}
-                theme={theme}
-                fontSize={fontSize}
-                onRun={() => runShortcutRef.current()}
-              />
-            </div>
+            <div
+  className="editor-area"
+  onWheel={(event) => {
+    if (event.ctrlKey) {
+      event.preventDefault();
+      changeFontSize(event.deltaY < 0 ? 1 : -1);
+    }
+  }}
+>
+  <CodeEditor
+    language={language}
+    code={code}
+    setCode={setCode}
+    theme={theme}
+    fontSize={fontSize}
+    onRun={() => runShortcutRef.current()}
+  />
+</div>
           </div>
 
           <div className="io-pane">
