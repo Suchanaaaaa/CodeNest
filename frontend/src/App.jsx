@@ -346,7 +346,7 @@ export default function App() {
 
       <main className="workspace">
         <section className="editor-panel">
-          <aside className="file-sidebar">
+          <aside className="file-sidebar" style={{ position: "relative" }}>
             {/* File actions */}
             <button
               type="button"
@@ -366,7 +366,16 @@ export default function App() {
             </button>
 
             {/* Settings (⚙) — ফোল্ডার আইকনের নিচে */}
-            <div className="settings-wrapper" ref={settingsRef}>
+            <div
+              className="settings-wrapper"
+              ref={settingsRef}
+              style={{
+                position: "absolute",
+                bottom: "16px",
+                left: "50%",
+                transform: "translateX(-50%)",
+              }}
+            >
               <button
                 type="button"
                 className={`sidebar-icon-button ${

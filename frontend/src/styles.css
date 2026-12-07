@@ -821,10 +821,14 @@ body {
 .file-sidebar {
   gap: 6px;
   z-index: 6;
+  position: relative;
 }
 
 .settings-wrapper {
-  position: relative;
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .settings-popover {
